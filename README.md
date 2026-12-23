@@ -11,9 +11,9 @@ I speak for myself here, never for a client, 33N Ventures, IMA, or the AAIF.
 
 - [brain-framework](https://github.com/fmind/brain-framework): plain-file second brain and retrieval core (`bf`).
 - [dot](https://github.com/fmind/dot): chezmoi/mise workstation, agent configuration, shared skills, and the `dot` CLI.
-- [agent-supagents](https://github.com/fmind/agent-supagents): shared coding-agent and read-only reviewer subagent configuration (`supagents`).
-- [pytest-claims](https://github.com/fmind/pytest-claims): turn pytest specs into Markdown and JSON claims.
-- [cli](https://github.com/fmind/cli): read the Fmind portfolio and news from the terminal (`uvx fmind`).
+- [supagents](https://github.com/fmind/supagents): compile shared Markdown subagent roles across AI coding tools (`supagents`).
+- [go-claims](https://github.com/fmind/go-claims) and [pytest-claims](https://github.com/fmind/pytest-claims): turn Go and pytest acceptance specs into Markdown and JSON claims.
+- [cli](https://github.com/fmind/cli): read the Fmind portfolio and daily tech news from the terminal, or bridge its MCP server (`fmind`).
 - [mlops-python-package](https://github.com/fmind/mlops-python-package), [mlops-coding-course](https://github.com/fmind/mlops-coding-course), [mlops-coding-skills](https://github.com/fmind/mlops-coding-skills), and [cookiecutter-mlops-package](https://github.com/fmind/cookiecutter-mlops-package): reference MLOps course, template, package, and skills.
 - [www](https://github.com/fmind/www): portfolio, canonical articles, and MCP endpoint backing [fmind.dev](https://www.fmind.dev/).
 - [theme](https://github.com/fmind/theme): light theme across editors, terminals, and apps.
