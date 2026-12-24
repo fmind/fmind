@@ -24,7 +24,7 @@ TIMEOUT_SECONDS = 15
 START_MARKER = "<!-- articles:start -->"
 END_MARKER = "<!-- articles:end -->"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-UNSAFE_URL_CHARS = re.compile(r"[\s<>()\[\]\\\x00-\x1f\x7f]")
+UNSAFE_URL_CHARS = re.compile(r"[\s<>()\[\]\\`\x00-\x1f\x7f]")
 FORBIDDEN_TITLE_CHARS = re.compile(r"[<>\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 

@@ -119,6 +119,7 @@ class UpdateArticlesTests(unittest.TestCase):
             {"articles": [{"date": "2026-09-20", "slug": "x", "title": "Ok", "url": "https://www.fmind.dev/articles/./x/"}]},
             {"articles": [{"date": "2026-09-20", "slug": "x", "title": "Ok", "url": "https://www.fmind.dev/articles//x/"}]},
             {"articles": [{"date": "2026-09-20", "slug": "x", "title": "Ok", "url": "https://www.fmind.dev/articles/x\\"}]},
+            {"articles": [{"date": "2026-09-20", "slug": "x", "title": "Ok", "url": "https://www.fmind.dev/articles/x`y/"}]},
             {"articles": [{"date": "2026-09-20", "slug": "x", "title": "Ok", "url": "https://www.fmind.dev/articles/x?next=https://evil.example"}]},
             {"articles": [{"date": "2026-09-20", "slug": "x", "title": "Ok", "url": "https://www.fmind.dev/articles/x#frag"}]},
             {"articles": [{"date": "2026-09-20", "slug": "x", "title": "Ok", "url": "https://www.fmind.dev/articles/x(1)/"}]},
