@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
+# Docs: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+
+name: Update latest articles
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update-articles
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Refresh latest articles
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # Commit updated README.md via GitHub Contents API
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Refresh latest articles from fmind.dev
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -IB scripts/update_articles.py --readme README.md
+
+      - name: Commit updated README via GitHub API
+        if: ${{ github.ref == 'refs/heads/main' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- README.md; then
+            echo "README.md is already up to date."
+            exit 0
+          fi
+          blob_sha="$(git rev-parse HEAD:README.md)"
+          encoded="$(base64 -w 0 README.md)"
+          jq -nc \
+            --arg message "docs(readme): refresh latest articles" \
+            --arg content "$encoded" \
+            --arg sha "$blob_sha" \
+            --arg branch "main" \
+            '{message: $message, content: $content, sha: $sha, branch: $branch}' \
+            | gh api --method PUT "repos/${GITHUB_REPOSITORY}/contents/README.md" --input - >/dev/null

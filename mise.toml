@@ -1,0 +1,62 @@
+# :schema https://mise.jdx.dev/schema/mise.json
+# Docs: https://mise.jdx.dev/configuration.html
+
+min_version = "2026.12.12"
+
+[settings]
+lockfile = true
+lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64"]
+locked_require_checksum = true
+minimum_release_age = "2d"
+task.quiet = true
+task.run_auto_install = false
+
+[tool_config]
+locked = true
+
+[task_config]
+dir = "{{config_root}}"
+
+[tools]
+arbitre = "3.1.0"
+betterleaks = "2.0.3"
+dprint = "0.67.1"
+lychee = "0.24.2"
+shellcheck = "0.12.0"
+typos = "1.53.0"
+
+[tasks.all]
+description = "Run all offline static checks without modifying files"
+depends = ["check"]
+
+[tasks.format]
+description = "Format JSON, Markdown, TOML, and YAML files"
+run = "dprint fmt --allow-no-files"
+
+[tasks.check]
+description = "Run offline formatting, spelling, link, workflow, script, secret, and task checks"
+output = "summary"
+env = { MISE_LOCKED_SCOPES = "project" }
+run = [
+  "mise lock --check",
+  "mise tasks validate",
+  "dprint check",
+  "typos",
+  "arbitre --strict-exit",
+  "python3 -IB -m unittest discover -s scripts",
+  "lychee --offline --include-fragments=full --no-progress --extensions md .",
+  "betterleaks config check --config .betterleaks.toml",
+  "betterleaks fs . --config .betterleaks.toml --redact=100 --no-banner",
+]
+
+[tasks."update:articles"]
+description = "Refresh the Latest articles block in README.md from www.fmind.dev"
+run = "python3 -IB scripts/update_articles.py --readme README.md"
+
+[tasks."check:links"]
+description = "Verify external Markdown links online (accepts LinkedIn anti-bot HTTP 999)"
+run = "lychee --no-progress --include-fragments=full --accept 200,999 --extensions md ."
+
+[tasks."check:leaks:full"]
+description = "Scan the complete Git history for leaked secrets"
+run = "betterleaks git --config .betterleaks.toml --redact=100 --no-banner"
