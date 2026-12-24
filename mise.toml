@@ -21,6 +21,7 @@ dir = "{{config_root}}"
 arbitre = "3.1.0"
 betterleaks = "2.0.3"
 dprint = "0.67.1"
+lefthook = "2.3.3"
 lychee = "0.24.2"
 shellcheck = "0.12.0"
 typos = "1.53.0"
@@ -33,6 +34,10 @@ depends = ["check"]
 description = "Format JSON, Markdown, TOML, and YAML files"
 run = "dprint fmt --allow-no-files"
 
+[tasks.install]
+description = "Install Git hooks"
+run = "lefthook install"
+
 [tasks.check]
 description = "Run offline formatting, spelling, link, workflow, script, secret, and task checks"
 output = "summary"
@@ -40,6 +45,7 @@ env = { MISE_LOCKED_SCOPES = "project" }
 run = [
   "mise lock --check",
   "mise tasks validate",
+  "lefthook validate",
   "dprint check",
   "typos",
   "arbitre --strict-exit",
