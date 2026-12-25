@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
 # Docs: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
 
 name: Update latest articles
@@ -9,6 +9,10 @@ on:
   workflow_dispatch:
 
 permissions: {}
+
+defaults:
+  run:
+    shell: bash
 
 concurrency:
   group: update-articles
@@ -28,14 +32,12 @@ jobs:
           persist-credentials: false
 
       - name: Refresh latest articles from fmind.dev
-        shell: bash
         run: |
           set -euo pipefail
           python3 -IB scripts/update_articles.py --readme README.md
 
       - name: Commit updated README via GitHub API
         if: ${{ github.ref == 'refs/heads/main' }}
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

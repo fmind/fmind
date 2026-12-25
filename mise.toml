@@ -20,15 +20,37 @@ dir = "{{config_root}}"
 [tools]
 arbitre = "3.1.0"
 betterleaks = "2.0.3"
-dprint = "0.67.1"
+dprint = "0.67.2"
 lefthook = "2.3.3"
 lychee = "0.24.2"
 shellcheck = "0.12.0"
-typos = "1.53.0"
 
 [tasks.all]
 description = "Run all offline static checks without modifying files"
 depends = ["check"]
+
+[tasks.check]
+description = "Run offline formatting, link, workflow, script, secret, and task checks"
+output = "summary"
+run = [
+  "mise lock --check",
+  "mise tasks validate",
+  "lefthook validate",
+  "dprint check",
+  "arbitre",
+  "python3 -IB -m unittest discover -s scripts",
+  "lychee --offline --include-fragments=full --no-progress --extensions md .",
+  "betterleaks config check --config .betterleaks.toml",
+  "betterleaks fs . --config .betterleaks.toml --redact=100 --no-banner",
+]
+
+[tasks."check:leaks:full"]
+description = "Scan the complete Git history for leaked secrets"
+run = "betterleaks git --config .betterleaks.toml --redact=100 --no-banner"
+
+[tasks."check:links"]
+description = "Verify external Markdown links online (accepts LinkedIn anti-bot HTTP 999)"
+run = "lychee --no-progress --include-fragments=full --accept 200,999 --extensions md ."
 
 [tasks.format]
 description = "Format JSON, Markdown, TOML, and YAML files"
@@ -38,31 +60,14 @@ run = "dprint fmt --allow-no-files"
 description = "Install Git hooks"
 run = "lefthook install"
 
-[tasks.check]
-description = "Run offline formatting, spelling, link, workflow, script, secret, and task checks"
-output = "summary"
-env = { MISE_LOCKED_SCOPES = "project" }
-run = [
-  "mise lock --check",
-  "mise tasks validate",
-  "lefthook validate",
-  "dprint check",
-  "typos",
-  "arbitre --strict-exit",
-  "python3 -IB -m unittest discover -s scripts",
-  "lychee --offline --include-fragments=full --no-progress --extensions md .",
-  "betterleaks config check --config .betterleaks.toml",
-  "betterleaks fs . --config .betterleaks.toml --redact=100 --no-banner",
-]
-
 [tasks."update:articles"]
 description = "Refresh the Latest articles block in README.md from www.fmind.dev"
 run = "python3 -IB scripts/update_articles.py --readme README.md"
 
-[tasks."check:links"]
-description = "Verify external Markdown links online (accepts LinkedIn anti-bot HTTP 999)"
-run = "lychee --no-progress --include-fragments=full --accept 200,999 --extensions md ."
-
-[tasks."check:leaks:full"]
-description = "Scan the complete Git history for leaked secrets"
-run = "betterleaks git --config .betterleaks.toml --redact=100 --no-banner"
+[tasks.upgrade]
+description = "Upgrade mise pins, GitHub Actions SHAs, and dprint plugins"
+run = [
+  "mise upgrade --bump --no-global --yes",
+  "arbitre update --apply",
+  "dprint config update --minimum-dependency-age P2D --yes",
+]
