@@ -15,12 +15,7 @@ Read my [articles](https://www.fmind.dev/articles/), follow the [daily tech news
 
 - [brain-framework](https://github.com/fmind/brain-framework): plain-file second brain and retrieval core (`bf`).
 - [dot](https://github.com/fmind/dot): chezmoi/mise workstation, agent configuration, shared skills, and the `dot` CLI.
-- [supagents](https://github.com/fmind/supagents): compile shared Markdown subagent roles across AI coding tools.
-- [go-claims](https://github.com/fmind/go-claims) and [pytest-claims](https://github.com/fmind/pytest-claims): turn Go and pytest acceptance specs into Markdown and JSON claims.
-- [cli](https://github.com/fmind/cli): read my portfolio and daily tech news from the terminal, or bridge its MCP server (`fmind`).
-- [mlops-python-package](https://github.com/fmind/mlops-python-package), [mlops-coding-course](https://github.com/fmind/mlops-coding-course), [mlops-coding-skills](https://github.com/fmind/mlops-coding-skills), and [cookiecutter-mlops-package](https://github.com/fmind/cookiecutter-mlops-package): reference MLOps course, template, package, and skills.
-- [www](https://github.com/fmind/www): portfolio, canonical articles, daily tech news, decision tools, and MCP endpoint backing [fmind.dev](https://www.fmind.dev/).
-- [theme](https://github.com/fmind/theme): light theme across editors, terminals, and apps.
+- [mlops-coding-course](https://github.com/fmind/mlops-coding-course): reference MLOps course backed by the production-shaped [mlops-python-package](https://github.com/fmind/mlops-python-package).
 
 ## Latest articles
 
