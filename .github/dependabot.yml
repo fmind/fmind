@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://json.schemastore.org/dependabot-2.0.json
 # Docs: https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
 # Grouped monthly version updates with a 7-day cooldown for SHA-pinned GitHub Actions
-# (Dependabot security alerts ignore commit SHAs).
+# (Dependabot security alerts ignore commit SHAs), and security-only updates for go.mod.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -15,5 +15,17 @@ updates:
       prefix: "chore(deps)"
     groups:
       actions:
+        patterns:
+          - "*"
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "fix(deps)"
+    groups:
+      go-security:
+        applies-to: security-updates
         patterns:
           - "*"

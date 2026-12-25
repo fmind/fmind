@@ -13,6 +13,7 @@ concurrency:
   group: security
   cancel-in-progress: true
 env:
+  GOTOOLCHAIN: local
   MISE_LOCKED: "1"
 jobs:
   scan:
@@ -34,10 +35,13 @@ jobs:
         with:
           min_version: "2026.12.12"
           minimum_release_age: 2d
-          install_args: --locked
+          install_args: --locked -- arbitre betterleaks go shellcheck
           cache: false
       - name: Scan complete Git history
         run: mise run check:leaks:full
+      - name: Audit Go vulnerabilities
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && steps.setup.outcome == 'success' }}
+        run: mise run vuln
       - name: Audit workflows online
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' && steps.setup.outcome == 'success' }}
         env:

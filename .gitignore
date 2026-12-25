@@ -2,9 +2,7 @@
 
 .env*
 !.env.example
-.pytest_cache/
-.ruff_cache/
-.ty_cache/
-.venv/
-__pycache__/
-*.py[cod]
+bin/
+coverage.out
+*.test
+*.prof

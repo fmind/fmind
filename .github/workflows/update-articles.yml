@@ -6,6 +6,9 @@ name: Update latest articles
 on:
   schedule:
     - cron: "0 7 * * 1"
+  # Post-deploy dispatch from fmind/www avoids 60-day cron auto-disable and publish lag:
+  # POST /repos/fmind/fmind/actions/workflows/update-articles.yml/dispatches with {"ref":"main"}
+  # using a Fine-Grained PAT scoped strictly to fmind/fmind (Actions: Write).
   workflow_dispatch:
 
 permissions: {}
@@ -17,6 +20,10 @@ defaults:
 concurrency:
   group: update-articles
   cancel-in-progress: false
+
+env:
+  GOTOOLCHAIN: local
+  MISE_LOCKED: "1"
 
 jobs:
   update:
@@ -31,10 +38,19 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install mise system
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          min_version: "2026.12.12"
+          minimum_release_age: 2d
+          install_args: --locked
+          cache: false
+
       - name: Refresh latest articles from fmind.dev
-        run: |
-          set -euo pipefail
-          python3 -IB scripts/update_articles.py --readme README.md
+        run: mise run update:articles
+
+      - name: Validate updated repository
+        run: mise run all
 
       - name: Commit updated README via GitHub API
         if: ${{ github.ref == 'refs/heads/main' }}

@@ -17,32 +17,55 @@ locked = true
 [task_config]
 dir = "{{config_root}}"
 
+[vars]
+govulncheck_version = "v1.11.0"
+
+[env]
+GOTOOLCHAIN = "local"
+
 [tools]
 arbitre = "3.1.0"
 betterleaks = "2.0.3"
 dprint = "0.67.2"
+go = "1.27.5"
+golangci-lint = "2.16.0"
+gotestsum = "1.13.0"
 lefthook = "2.3.3"
 lychee = "0.24.2"
+# Used implicitly by arbitre (check) to lint workflow run: scripts.
 shellcheck = "0.12.0"
 
 [tasks.all]
-description = "Run all offline static checks without modifying files"
-depends = ["check"]
+description = "Run offline checks, tests, and build without modifying files"
+run = [{ task = "check" }, { task = "test" }, { task = "build" }]
+
+[tasks.build]
+description = "Compile all Go packages"
+env = { CGO_ENABLED = "0" }
+run = "go build -trimpath ./..."
 
 [tasks.check]
-description = "Run offline formatting, link, workflow, script, secret, and task checks"
+description = "Run offline formatting, lint, module, link, workflow, secret, and task checks"
 output = "summary"
 run = [
+  "golangci-lint config verify",
+  "golangci-lint fmt --diff",
+  "golangci-lint run ./...",
+  "go mod tidy -diff",
+  "go mod verify",
   "mise lock --check",
   "mise tasks validate",
   "lefthook validate",
   "dprint check",
   "arbitre",
-  "python3 -IB -m unittest discover -s scripts",
   "lychee --offline --include-fragments=full --no-progress --extensions md .",
   "betterleaks config check --config .betterleaks.toml",
   "betterleaks fs . --config .betterleaks.toml --redact=100 --no-banner",
 ]
+
+[tasks."check:articles"]
+description = "Verify the Latest articles block in README.md matches www.fmind.dev"
+run = "go run ./cmd/profile-ops update-articles --readme README.md --check"
 
 [tasks."check:leaks:full"]
 description = "Scan the complete Git history for leaked secrets"
@@ -52,22 +75,38 @@ run = "betterleaks git --config .betterleaks.toml --redact=100 --no-banner"
 description = "Verify external Markdown links online (accepts LinkedIn anti-bot HTTP 999)"
 run = "lychee --no-progress --include-fragments=full --accept 200,999 --extensions md ."
 
+[tasks.clean]
+description = "Remove build artifacts and temporary coverage files"
+run = "rm -rf bin coverage.out"
+
 [tasks.format]
-description = "Format JSON, Markdown, TOML, and YAML files"
-run = "dprint fmt --allow-no-files"
+description = "Format Go sources, JSON, Markdown, TOML, and YAML files"
+run = [
+  "golangci-lint fmt",
+  "dprint fmt --allow-no-files",
+]
 
 [tasks.install]
-description = "Install Git hooks"
-run = "lefthook install"
+description = "Download Go modules and install Git hooks"
+run = ["go mod download", "lefthook install"]
+
+[tasks.test]
+description = "Run the offline test suite with the race detector"
+env.TZ = "UTC"
+run = "gotestsum --format pkgname --format-hide-empty-pkg -- -race -count=1 -shuffle=on ./..."
 
 [tasks."update:articles"]
 description = "Refresh the Latest articles block in README.md from www.fmind.dev"
-run = "python3 -IB scripts/update_articles.py --readme README.md"
+run = "go run ./cmd/profile-ops update-articles --readme README.md"
 
 [tasks.upgrade]
 description = "Upgrade mise pins, GitHub Actions SHAs, and dprint plugins"
 run = [
-  "mise upgrade --bump --no-global --yes",
+  "go run ./cmd/profile-ops upgrade-mise",
   "arbitre update --apply",
   "dprint config update --minimum-dependency-age P2D --yes",
 ]
+
+[tasks.vuln]
+description = "Scan Go stdlib for known vulnerabilities (requires network)"
+run = "go run golang.org/x/vuln/cmd/govulncheck@{{vars.govulncheck_version}} ./..."
