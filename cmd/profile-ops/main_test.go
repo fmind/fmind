@@ -27,7 +27,6 @@ func TestRunHelpAndUsageErrors(t *testing.T) {
 		{"update-articles", "--limit", "abc"},
 		{"update-articles", "--bad-flag"},
 		{"update-articles", "extra"},
-		{"upgrade-mise", "extra"},
 	} {
 		var out, errBuf bytes.Buffer
 		if code := run(t.Context(), args, &out, &errBuf); code != 2 {
@@ -35,11 +34,9 @@ func TestRunHelpAndUsageErrors(t *testing.T) {
 		}
 	}
 
-	for _, args := range [][]string{{"update-articles", "--help"}, {"upgrade-mise", "--help"}} {
-		var out, errBuf bytes.Buffer
-		if code := run(t.Context(), args, &out, &errBuf); code != 0 {
-			t.Errorf("run(%v) = %d, want 0", args, code)
-		}
+	var out, errBuf bytes.Buffer
+	if code := run(t.Context(), []string{"update-articles", "--help"}, &out, &errBuf); code != 0 {
+		t.Errorf("run([update-articles --help]) = %d, want 0", code)
 	}
 }
 

@@ -35,15 +35,12 @@ jobs:
         with:
           min_version: "2026.12.12"
           minimum_release_age: 2d
-          install_args: --locked -- arbitre betterleaks go shellcheck
+          install_args: --locked -- arbitre betterleaks go lychee shellcheck
           cache: false
       - name: Scan complete Git history
         run: mise run check:leaks:full
-      - name: Audit Go vulnerabilities
-        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && steps.setup.outcome == 'success' }}
-        run: mise run vuln
-      - name: Audit workflows online
+      - name: Run online security audit
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' && steps.setup.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: arbitre --online=strict
+        run: mise run secure

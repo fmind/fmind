@@ -2,6 +2,7 @@
 
 .env*
 !.env.example
+.cache/
 bin/
 coverage.out
 *.test

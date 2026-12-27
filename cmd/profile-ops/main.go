@@ -1,4 +1,4 @@
-// Command profile-ops maintains the profile README article list and mise pins.
+// Command profile-ops maintains the profile README article list.
 package main
 
 import (
@@ -28,8 +28,6 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 0
 	case "update-articles":
 		return runUpdateArticles(ctx, args[1:], stderr)
-	case "upgrade-mise":
-		return runUpgradeMise(ctx, args[1:], stdout, stderr)
 	default:
 		_, _ = fmt.Fprintf(stderr, "error: unknown command %q\n\n", args[0])
 		printUsage(stderr)
@@ -86,32 +84,9 @@ func runUpdateArticles(ctx context.Context, args []string, stderr io.Writer) int
 	return 0
 }
 
-func runUpgradeMise(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	fs := flag.NewFlagSet("upgrade-mise", flag.ContinueOnError)
-	fs.SetOutput(stderr)
-
-	if err := fs.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return 0
-		}
-		return 2
-	}
-	if fs.NArg() != 0 {
-		_, _ = fmt.Fprintf(stderr, "error: unexpected arguments: %v\n", fs.Args())
-		return 2
-	}
-
-	if err := profileops.UpgradeMise(ctx, stdout, stderr); err != nil {
-		_, _ = fmt.Fprintf(stderr, "error: %v\n", err)
-		return 1
-	}
-	return 0
-}
-
 func printUsage(w io.Writer) {
 	_, _ = fmt.Fprintln(w, "usage: profile-ops <command> [flags]")
 	_, _ = fmt.Fprintln(w, "")
 	_, _ = fmt.Fprintln(w, "commands:")
 	_, _ = fmt.Fprintln(w, "  update-articles  Refresh the Latest articles block in README.md")
-	_, _ = fmt.Fprintln(w, "  upgrade-mise     Lock and install outdated mise tools safely")
 }

@@ -18,7 +18,7 @@ locked = true
 dir = "{{config_root}}"
 
 [vars]
-govulncheck_version = "v1.11.0"
+profile_ops = ".cache/profile-ops"
 
 [env]
 GOTOOLCHAIN = "local"
@@ -44,6 +44,13 @@ description = "Compile all Go packages"
 env = { CGO_ENABLED = "0" }
 run = "go build -trimpath ./..."
 
+[tasks."build:ops"]
+description = "Build cached profile-ops helper binary"
+hide = true
+sources = ["cmd/profile-ops/**/*.go", "internal/profileops/**/*.go", "go.mod", "go.sum"]
+outputs = [".cache/profile-ops"]
+run = "mkdir -p .cache && go build -o {{vars.profile_ops}} ./cmd/profile-ops"
+
 [tasks.check]
 description = "Run offline formatting, lint, module, link, workflow, secret, and task checks"
 output = "summary"
@@ -65,7 +72,8 @@ run = [
 
 [tasks."check:articles"]
 description = "Verify the Latest articles block in README.md matches www.fmind.dev"
-run = "go run ./cmd/profile-ops update-articles --readme README.md --check"
+depends = ["build:ops"]
+run = "{{vars.profile_ops}} update-articles --readme README.md --check"
 
 [tasks."check:leaks:full"]
 description = "Scan the complete Git history for leaked secrets"
@@ -77,7 +85,7 @@ run = "lychee --no-progress --include-fragments=full --accept 200,999 --extensio
 
 [tasks.clean]
 description = "Remove build artifacts and temporary coverage files"
-run = "rm -rf bin coverage.out"
+run = "rm -rf .cache bin coverage.out"
 
 [tasks.format]
 description = "Format Go sources, JSON, Markdown, TOML, and YAML files"
@@ -90,6 +98,15 @@ run = [
 description = "Download Go modules and install Git hooks"
 run = ["go mod download", "lefthook install"]
 
+[tasks.secure]
+description = "Run online security audits and external link checks (weekly in security.yml)"
+output = "summary"
+run = [
+  { task = "vuln" },
+  "arbitre --online=strict --strict-exit",
+  { task = "check:links" },
+]
+
 [tasks.test]
 description = "Run the offline test suite with the race detector"
 env.TZ = "UTC"
@@ -97,16 +114,20 @@ run = "gotestsum --format pkgname --format-hide-empty-pkg -- -race -count=1 -shu
 
 [tasks."update:articles"]
 description = "Refresh the Latest articles block in README.md from www.fmind.dev"
-run = "go run ./cmd/profile-ops update-articles --readme README.md"
+depends = ["build:ops"]
+run = "{{vars.profile_ops}} update-articles --readme README.md"
 
 [tasks.upgrade]
-description = "Upgrade mise pins, GitHub Actions SHAs, and dprint plugins"
+description = "Upgrade Go deps, Go tools, mise pins, GitHub Actions SHAs, and dprint plugins"
 run = [
-  "go run ./cmd/profile-ops upgrade-mise",
+  "go get -u ./...",
+  "go get -u tool",
+  "go mod tidy",
+  "dot tool mise upgrade",
   "arbitre update --apply",
   "dprint config update --minimum-dependency-age P2D --yes",
 ]
 
 [tasks.vuln]
 description = "Scan Go stdlib for known vulnerabilities (requires network)"
-run = "go run golang.org/x/vuln/cmd/govulncheck@{{vars.govulncheck_version}} ./..."
+run = "go tool govulncheck ./..."
