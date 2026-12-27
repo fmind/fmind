@@ -98,11 +98,16 @@ run = [
 description = "Download Go modules and install Git hooks"
 run = ["go mod download", "lefthook install"]
 
+[tasks.caps]
+description = "Audit Go dependency capabilities with Google Capslock (requires network on first run)"
+run = "go tool -modfile=tools/capslock.mod capslock -packages=./..."
+
 [tasks.secure]
 description = "Run online security audits and external link checks (weekly in security.yml)"
 output = "summary"
 run = [
   { task = "vuln" },
+  { task = "caps" },
   "arbitre --online=strict --strict-exit",
   { task = "check:links" },
 ]
@@ -121,7 +126,8 @@ run = "{{vars.profile_ops}} update-articles --readme README.md"
 description = "Upgrade Go deps, Go tools, mise pins, GitHub Actions SHAs, and dprint plugins"
 run = [
   "go get -u ./...",
-  "go get -u tool",
+  "go get -modfile=tools/capslock.mod -u tool",
+  "go get -modfile=tools/govulncheck.mod -u tool",
   "go mod tidy",
   "dot tool mise upgrade",
   "arbitre update --apply",
@@ -130,4 +136,4 @@ run = [
 
 [tasks.vuln]
 description = "Scan Go stdlib for known vulnerabilities (requires network)"
-run = "go tool govulncheck ./..."
+run = "go tool -modfile=tools/govulncheck.mod govulncheck ./..."
