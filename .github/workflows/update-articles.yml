@@ -8,7 +8,7 @@ on:
     - cron: "0 7 * * 1"
   # Post-deploy dispatch from fmind/www avoids 60-day cron auto-disable and publish lag:
   # POST /repos/fmind/fmind/actions/workflows/update-articles.yml/dispatches with {"ref":"main"}
-  # using a Fine-Grained PAT scoped strictly to fmind/fmind (Actions: Write).
+  # using WORKFLOW_DISPATCH_TOKEN (Fine-Grained PAT scoped strictly to fmind/fmind, Actions: Write).
   workflow_dispatch:
 
 permissions: {}
