@@ -1,9 +1,8 @@
 # Docs: https://git-scm.com/docs/gitignore
 
+*.prof
+*.test
 .env*
 !.env.example
-.cache/
 bin/
 coverage.out
-*.test
-*.prof

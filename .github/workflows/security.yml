@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+# yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
 # Docs: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
 name: Security
 on:
@@ -15,6 +15,7 @@ concurrency:
 env:
   GOTOOLCHAIN: local
   MISE_LOCKED: "1"
+  MISE_LOCKED_VERIFY_PROVENANCE: "1"
 jobs:
   scan:
     name: Full-history and workflow audit
@@ -38,9 +39,10 @@ jobs:
           install_args: --locked -- arbitre betterleaks go lychee shellcheck
           cache: false
       - name: Scan complete Git history
-        run: mise run check:leaks:full
+        run: betterleaks git --config .betterleaks.toml --include=history,merges,commit-messages,tag-messages --redact=100 --no-banner
       - name: Run online security audit
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' && steps.setup.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: mise run secure

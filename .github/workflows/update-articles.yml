@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+# yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
 # Docs: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
 
 name: Update latest articles
@@ -24,50 +24,93 @@ concurrency:
 env:
   GOTOOLCHAIN: local
   MISE_LOCKED: "1"
+  MISE_LOCKED_VERIFY_PROVENANCE: "1"
 
 jobs:
-  update:
-    name: Refresh latest articles
+  prepare:
+    name: Refresh and validate README
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
-      contents: write # Commit updated README.md via GitHub Contents API
+      contents: read
+    outputs:
+      changed: ${{ steps.refresh.outputs.changed }}
+      blob_sha: ${{ steps.payload.outputs.blob_sha }}
+      content: ${{ steps.payload.outputs.content }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Install mise system
+      - name: Install Go toolchain
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           min_version: "2026.12.12"
           minimum_release_age: 2d
-          install_args: --locked
+          install_args: --locked -- go
           cache: false
 
       - name: Refresh latest articles from fmind.dev
-        run: mise run update:articles
-
-      - name: Validate updated repository
-        run: mise run all
-
-      - name: Commit updated README via GitHub API
-        if: ${{ github.ref == 'refs/heads/main' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
+        id: refresh
         run: |
           set -euo pipefail
+          mise run articles:update
           if git diff --quiet -- README.md; then
             echo "README.md is already up to date."
-            exit 0
+            echo "changed=false" >>"$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >>"$GITHUB_OUTPUT"
+          fi
+
+      - name: Install full validation toolchain
+        if: ${{ steps.refresh.outputs.changed == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: mise install --locked -y
+
+      - name: Validate updated repository
+        if: ${{ steps.refresh.outputs.changed == 'true' }}
+        run: mise run all
+
+      - name: Prepare commit payload
+        id: payload
+        if: ${{ steps.refresh.outputs.changed == 'true' }}
+        run: |
+          set -euo pipefail
+          status="$(git status --porcelain)"
+          if [ "$status" != " M README.md" ]; then
+            printf 'unexpected working-tree diff:\n%s\n' "$status" >&2
+            exit 1
           fi
           blob_sha="$(git rev-parse HEAD:README.md)"
           encoded="$(base64 -w 0 README.md)"
+          printf 'blob_sha=%s\n' "$blob_sha" >>"$GITHUB_OUTPUT"
+          printf 'content=%s\n' "$encoded" >>"$GITHUB_OUTPUT"
+
+  commit:
+    name: Commit updated README
+    needs: prepare
+    if: ${{ github.ref == 'refs/heads/main' && needs.prepare.outputs.changed == 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # Commit updated README.md via GitHub Contents API
+    steps:
+      - name: Commit updated README via GitHub API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BLOB_SHA: ${{ needs.prepare.outputs.blob_sha }}
+          README_CONTENT: ${{ needs.prepare.outputs.content }}
+        run: |
+          set -euo pipefail
+          [[ "$BLOB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [ -n "$README_CONTENT" ]
           jq -nc \
             --arg message "docs(readme): refresh latest articles" \
-            --arg content "$encoded" \
-            --arg sha "$blob_sha" \
+            --arg content "$README_CONTENT" \
+            --arg sha "$BLOB_SHA" \
             --arg branch "main" \
             '{message: $message, content: $content, sha: $sha, branch: $branch}' \
             | gh api --method PUT "repos/${GITHUB_REPOSITORY}/contents/README.md" --input - >/dev/null
