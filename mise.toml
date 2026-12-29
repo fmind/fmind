@@ -97,7 +97,8 @@ run = [
   { task = "caps" },
   "mise audit --no-global",
   "arbitre --online=strict --strict-exit",
-  "lychee --no-progress --include-fragments=full --max-concurrency 4 --retry-wait-time 5 --timeout 20 --max-retries 5 --accept 200,999 --extensions md .",
+  # Exclude x.com because Cloudflare returns anti-bot HTTP 403 to GitHub Actions IPs, and accept LinkedIn HTTP 999.
+  "lychee --no-progress --include-fragments=full --max-concurrency 4 --retry-wait-time 5 --timeout 20 --max-retries 5 --accept 200,999 --exclude '^https://x\\.com/fmind_dev$' --extensions md .",
 ]
 
 [tasks.test]
