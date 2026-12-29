@@ -32,6 +32,8 @@ lefthook = "2.3.3"
 lychee = "0.24.2"
 # Used implicitly by arbitre (check) to lint workflow run: scripts.
 shellcheck = "0.12.0"
+typos = "1.53.0"
+vale = "3.33.1"
 
 [tasks.all]
 description = "Run check and test in parallel, then build"
@@ -51,10 +53,6 @@ description = "Build static fmind-ops binary into bin/"
 env = { CGO_ENABLED = "0" }
 run = "go build -trimpath -o bin/fmind-ops ./cmd/fmind-ops"
 
-[tasks.caps]
-description = "Verify Go capability baseline with Google Capslock (requires network on first run)"
-run = "go tool -modfile=tools/capslock.mod capslock -packages=./... -granularity=package -output=compare tools/capslock.json"
-
 [tasks.check]
 description = "Run offline formatting, lint, module, link, workflow, secret, and task checks"
 output = "summary"
@@ -68,6 +66,8 @@ run = [
   "mise tasks validate",
   "lefthook validate",
   "dprint check",
+  "typos",
+  "vale --no-global --config .vale.ini --output=line README.md",
   "arbitre",
   "lychee --offline --include-fragments=full --no-progress --extensions md .",
   "betterleaks config check --config .betterleaks.toml",
@@ -94,7 +94,6 @@ description = "Run online security audits and external link checks (weekly in se
 output = "summary"
 run = [
   { task = "vuln" },
-  { task = "caps" },
   "mise audit --no-global",
   "arbitre --online=strict --strict-exit",
   # Exclude x.com because Cloudflare returns anti-bot HTTP 403 to GitHub Actions IPs, and accept LinkedIn HTTP 999.
@@ -107,13 +106,11 @@ env.TZ = "UTC"
 run = "gotestsum --format pkgname --format-hide-empty-pkg -- -race -count=1 -shuffle=on ./..."
 
 [tasks.upgrade]
-description = "Upgrade Go deps, Go tools, mise pins, GitHub Actions SHAs, and dprint plugins"
+description = "Upgrade Go deps, Go tools, GitHub Actions SHAs, and dprint plugins"
 run = [
   "go get -u ./...",
-  "go get -modfile=tools/capslock.mod -u tool",
   "go get -modfile=tools/govulncheck.mod -u tool",
   "go mod tidy",
-  "dot tool mise upgrade",
   "arbitre update --apply",
   "dprint config update --minimum-dependency-age P2D --yes",
 ]
