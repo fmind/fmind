@@ -27,7 +27,7 @@ It owns only the profile copy, banner asset, and the `fmind-ops` updater CLI, le
 - **Profile assets**: Public GitHub profile page in [README.md](README.md) and header artwork in [assets/banner.svg](assets/banner.svg).
 - **`cmd/fmind-ops/`**: Stdlib-only Go CLI and unit/smoke tests for fetching, validating, sorting, and updating the profile article list.
 - **`.github/` & `tools/`**: CI (`ci.yml`), weekly security (`security.yml`), article refresh (`update-articles.yml`), `arbitre.yaml`, `dependabot.yml`, and isolated `govulncheck.mod`.
-- **Tooling configs**: Toolchain and gates in [mise.toml](mise.toml), `lefthook.yml`, `.golangci.yml`, `.vale.ini`, `.typos.toml`, `dprint.jsonc`, and `.betterleaks.toml`.
+- **Tooling configs**: Toolchain and gates in [mise.toml](mise.toml), `lefthook.yml`, `.golangci.yml`, `.typos.toml`, `dprint.jsonc`, and `.betterleaks.toml`.
 - **Policy and license**: Repo code and copy use [LICENSE](LICENSE) (MIT), and shared community health policies (`SECURITY.md`) come from `fmind/.github`.
 
 ## Gotchas
