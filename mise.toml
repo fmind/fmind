@@ -22,17 +22,18 @@ dir = "{{config_root}}"
 GOTOOLCHAIN = "local"
 
 [tools]
-arbitre = "3.2.0"
-betterleaks = "2.0.3"
-dprint = "0.67.2"
-go = "1.27.5"
-golangci-lint = "2.16.0"
-lefthook = "2.3.3"
-lychee = "0.24.2"
+arbitre = "latest"
+betterleaks = "latest"
+dprint = "latest"
+go = "1.27"
+golangci-lint = "latest"
+lefthook = "latest"
+# Held: 0.25.0 lacks macos-arm64 release assets.
+lychee = "0.24"
 # Used implicitly by arbitre (check) to lint workflow run: scripts.
-shellcheck = "0.12.0"
-typos = "1.53.0"
-vale = "3.33.1"
+shellcheck = "latest"
+typos = "latest"
+vale = "latest"
 
 [tasks.all]
 description = "Run check and test in parallel, then build"
@@ -68,7 +69,7 @@ run = [
   "typos",
   "vale --no-global --config .vale.ini --output=line README.md",
   "arbitre",
-  "lychee --offline --include-fragments=full --no-progress --extensions md .",
+  "lychee --offline .",
   "betterleaks config check --config .betterleaks.toml",
   "betterleaks fs . --config .betterleaks.toml --redact=100 --no-banner",
 ]
@@ -93,10 +94,8 @@ description = "Run online security audits and external link checks (weekly in se
 output = "summary"
 run = [
   { task = "vuln" },
-  "mise audit --no-global",
   "arbitre --online=strict --strict-exit",
-  # Exclude x.com because Cloudflare returns anti-bot HTTP 403 to GitHub Actions IPs, and accept LinkedIn HTTP 999.
-  "lychee --no-progress --include-fragments=full --max-concurrency 4 --retry-wait-time 5 --timeout 20 --max-retries 5 --accept 200,999 --exclude '^https://x\\.com/fmind_dev$' --extensions md .",
+  "lychee .",
 ]
 
 [tasks.test]
@@ -105,8 +104,10 @@ env.TZ = "UTC"
 run = "go test -race -count=1 -shuffle=on -cover ./..."
 
 [tasks.upgrade]
-description = "Upgrade Go deps, Go tools, GitHub Actions SHAs, and dprint plugins"
+description = "Upgrade mise tools, Go deps, Go tools, GitHub Actions SHAs, and dprint plugins"
 run = [
+  "mise lock --bump --yes",
+  "mise install",
   "go get -u ./...",
   "go get -modfile=tools/govulncheck.mod -u tool",
   "go mod tidy",

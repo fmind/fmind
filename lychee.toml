@@ -1,0 +1,13 @@
+# Docs: https://lychee.cli.rs/usage/config/
+# Accept LinkedIn HTTP 999 (anti-bot status on public profile links).
+accept = ["200..=299", "999"]
+# Exclude x.com because Cloudflare returns anti-bot HTTP 403 to GitHub Actions IPs.
+exclude = ['^https://x\.com/fmind_dev$']
+extensions = ["md"]
+hidden = true
+include_fragments = "full"
+max_concurrency = 4
+max_retries = 5
+no_progress = true
+retry_wait_time = 5
+timeout = 20
