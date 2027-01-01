@@ -4,30 +4,60 @@
 
 # Médéric Hurier (Fmind)
 
-I am a freelance AI architect in Luxembourg with a PhD in AI and computer security. I design and ship AI agents, MLOps platforms, and secure cloud foundations, mostly on Google Cloud.
+I am a **freelance AI architect** in Luxembourg with a **PhD in AI and computer security**. I design and ship **AI agents, MLOps platforms, and secure cloud foundations**, mostly on Google Cloud.
 
-I am a VC Expert Advisor at [33N Ventures](https://33n.vc/team), an [Agentic AI Foundation](https://aaif.io/) (AAIF) Ambassador, co-organizer of [AAIF Luxembourg](https://luma.com/aaif-luxembourg), and a contributor to the [Innovation Makers Alliance](https://www.ima-dt.org/) (IMA).
+I am a **VC Expert Advisor** at [33N Ventures](https://33n.vc/team), an **Ambassador** for the [Agentic AI Foundation](https://aaif.io/) (AAIF), co-organizer of [AAIF Luxembourg](https://luma.com/aaif-luxembourg), and a contributor to the [Innovation Makers Alliance](https://www.ima-dt.org/) (IMA).
 
-Explore [consulting and mentoring](https://www.fmind.dev/#services), or read my [articles](https://www.fmind.dev/articles/) and [daily tech news](https://www.fmind.dev/news/).
+Explore **[consulting and mentoring](https://www.fmind.dev/#services)**, or read my **[articles](https://www.fmind.dev/articles/)** and **[daily tech news](https://www.fmind.dev/news/)**.
+
+```mermaid
+mindmap
+  root((Fmind))
+    Focus
+      AI Agents
+      MLOps Platforms
+      Cloud Security
+    Open Source
+      uai
+      go-claims
+      brain-framework
+      mlops-python-package
+      dot
+    Community
+      AAIF Ambassador
+      AAIF Luxembourg
+      33N Ventures
+      IMA
+    Work and Writing
+      fmind.dev
+      fmind.ai
+      fmind CLI
+      Articles and News
+```
 
 ## Selected projects
 
-- [mlops-python-package](https://github.com/fmind/mlops-python-package): production Python package template and reference implementation for MLOps teams.
-- [mlops-coding-course](https://github.com/fmind/mlops-coding-course): hands-on course on building, testing, and operating maintainable MLOps codebases.
-- [uai](https://github.com/fmind/uai): Go framework to wrap APIs, SDKs, and tools once for SDK, CLI, MCP, HTTP, and Agent Plugin surfaces.
-- [go-claims](https://github.com/fmind/go-claims): Go library turning black-box acceptance tests into living specifications and grounded diagrams.
-- [brain-framework](https://github.com/fmind/brain-framework): plain-file personal knowledge base and fast local retrieval CLI for humans and coding agents.
-- [dot](https://github.com/fmind/dot): reproducible developer workstation, coding-agent configuration, and shared engineering skills.
+### AI agents and engineering
+
+- **[brain-framework](https://github.com/fmind/brain-framework)**: Git-backed second brain in Go combining plain-file Markdown memory, offline search, and continuous agent loops.
+- **[go-claims](https://github.com/fmind/go-claims)**: Go library turning acceptance tests into living specifications and execution-grounded diagrams that never go stale.
+- **[dot](https://github.com/fmind/dot)**: reproducible AI-driven, CLI-first workstation built with chezmoi, mise, Neovim, and shared coding-agent skills.
+- **[uai](https://github.com/fmind/uai)**: Universal Agent Interface in Go to connect your agents with modern standards, not legacy APIs.
+
+### MLOps
+
+- **[mlops-python-package](https://github.com/fmind/mlops-python-package)**: production-shaped MLOps Python package and reference implementation for ML teams.
+- **[mlops-coding-course](https://github.com/fmind/mlops-coding-course)**: hands-on course on building, testing, and operating maintainable MLOps codebases.
 
 ## Elsewhere
 
-- Website and consulting: [fmind.dev](https://www.fmind.dev/) (architecture consulting, mentoring, and articles)
-- Small-business security and AI: [fmind.ai](https://www.fmind.ai/) (website security checks and Google Workspace AI workshops)
-- Terminal CLI: [fmind](https://github.com/fmind/cli) (portfolio and daily tech news in your terminal)
-- LinkedIn: [linkedin.com/in/fmind-dev](https://www.linkedin.com/in/fmind-dev)
-- YouTube: [@fmind-dev](https://www.youtube.com/@fmind-dev) (AI agent deep dives on Bleeding Agent and 5-minute briefings on Nut$SHELL)
-- X: [@fmind_dev](https://x.com/fmind_dev)
+- **Website and consulting**: [fmind.dev](https://www.fmind.dev/) (consulting, mentoring, and articles on Agents, MLOps, and Security)
+- **Products and services**: [fmind.ai](https://www.fmind.ai/) (AI security and productivity for small and medium companies)
+- **Terminal CLI**: [fmind](https://github.com/fmind/cli) (portfolio, daily tech news, and MCP bridge in your terminal)
+- **LinkedIn**: [linkedin.com/in/fmind-dev](https://www.linkedin.com/in/fmind-dev)
+- **YouTube**: [@fmind-dev](https://www.youtube.com/@fmind-dev)
+- **X**: [@fmind_dev](https://x.com/fmind_dev)
 
 ---
 
-I speak for myself here, never for a client, 33N Ventures, the Innovation Makers Alliance, or the Agentic AI Foundation.
+_I speak for myself here, never for a client, 33N Ventures, the Innovation Makers Alliance, or the Agentic AI Foundation._
