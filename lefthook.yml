@@ -12,10 +12,6 @@ pre-commit:
             glob: "**/*.{json,jsonc,md,toml,yaml,yml}"
             run: dprint fmt --allow-no-files -- {staged_files}
             stage_fixed: true
-          - name: Go
-            glob: "**/*.go"
-            run: golangci-lint fmt -- {staged_files}
-            stage_fixed: true
     - name: check
       group:
         parallel: true
@@ -27,5 +23,3 @@ pre-push:
   jobs:
     - name: check
       run: mise run check
-    - name: test
-      run: mise run test

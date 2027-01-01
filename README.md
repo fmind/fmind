@@ -19,16 +19,6 @@ Explore [consulting and mentoring](https://www.fmind.dev/#services), or read my 
 - [brain-framework](https://github.com/fmind/brain-framework): plain-file personal knowledge base and fast local retrieval CLI for humans and coding agents.
 - [dot](https://github.com/fmind/dot): reproducible developer workstation, coding-agent configuration, and shared engineering skills.
 
-## Latest articles
-
-<!-- articles:start -->
-
-- [AGENTS.md speaks UNIX, and you should too](https://www.fmind.dev/articles/agents-md-speaks-unix/) (2026-09-20)
-- [LiteLLM is the known option. agentgateway is the open one.](https://www.fmind.dev/articles/agentgateway-vs-litellm/) (2026-08-16)
-- [The MLOps Adventure Continues: An AGENTS.md Ready Stack for AI/ML](https://www.fmind.dev/articles/mlops-adventure-continue/) (2026-08-11)
-
-<!-- articles:end -->
-
 ## Elsewhere
 
 - Website and consulting: [fmind.dev](https://www.fmind.dev/) (architecture consulting, mentoring, and articles)

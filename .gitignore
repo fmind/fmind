@@ -1,13 +1,8 @@
 # Docs: https://git-scm.com/docs/gitignore
-*.exe
-*.out
-*.prof
-*.test
+# Preventive local secret and mise override excludes.
 .env
 .env.*
 !.env.example
-bin/
-coverage.out
-dist/
 fnox.local.toml
-tmp/
+mise.*.local.toml
+mise.local.toml

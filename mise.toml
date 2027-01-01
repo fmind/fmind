@@ -17,15 +17,10 @@ locked = true
 [task_config]
 dir = "{{config_root}}"
 
-[env]
-GOTOOLCHAIN = "local"
-
 [tools]
 arbitre = "latest"
 betterleaks = "latest"
 dprint = "latest"
-go = "1.27"
-golangci-lint = "latest"
 lefthook = "latest"
 # Held: 0.25.0 lacks macos-arm64 release assets.
 lychee = "0.24"
@@ -34,34 +29,14 @@ shellcheck = "latest"
 typos = "latest"
 
 [tasks.all]
-description = "Run check and test in parallel, then build"
-depends = ["check", "test"]
-run = [{ task = "build" }]
-
-[tasks."articles:check"]
-description = "Verify the Latest articles block in README.md matches www.fmind.dev"
-run = "go run ./cmd/fmind-ops --readme README.md --check"
-
-[tasks."articles:update"]
-description = "Refresh the Latest articles block in README.md from www.fmind.dev"
-run = "go run ./cmd/fmind-ops --readme README.md"
-
-[tasks.build]
-description = "Build static fmind-ops binary into bin/"
-env.CGO_ENABLED = "0"
-run = "go build -trimpath -o bin/fmind-ops ./cmd/fmind-ops"
+description = "Run all offline checks"
+depends = ["check"]
 
 [tasks.check]
-description = "Run offline formatting, lint, module, link, workflow, secret, and task checks"
+description = "Run offline formatting, link, spelling, workflow, secret, and task checks"
 output = "summary"
 env.BETTERLEAKS_CONFIG = ".betterleaks.toml"
 run = [
-  "golangci-lint config verify",
-  "golangci-lint fmt --diff",
-  "golangci-lint run ./...",
-  "go mod tidy -diff",
-  "go mod verify",
-  "go mod verify -modfile=tools/govulncheck.mod",
   "mise lock --check",
   "mise tasks validate",
   "lefthook validate",
@@ -73,24 +48,16 @@ run = [
   "betterleaks fs . --redact=100 --no-banner",
 ]
 
-[tasks.clean]
-description = "Remove build artifacts and temporary coverage files"
-run = "rm -rf bin dist tmp coverage.out"
-
 [tasks.format]
-description = "Format Go sources, JSON, Markdown, TOML, and YAML files"
-run = [
-  "golangci-lint fmt",
-  "dprint fmt --allow-no-files",
-]
+description = "Format JSON, Markdown, TOML, and YAML files"
+run = "dprint fmt --allow-no-files"
 
 [tasks.install]
-description = "Download Go modules and install Git hooks"
-run = ["go mod download", "lefthook install"]
+description = "Install local Git hooks"
+run = "lefthook install"
 
 [tasks.secure]
-description = "Run online security audits and external link checks (weekly in security.yml)"
-depends = ["vuln"]
+description = "Run online workflow and external link audits (weekly in security.yml)"
 output = "summary"
 run = [
   { parallel = [
@@ -99,23 +66,11 @@ run = [
   ] },
 ]
 
-[tasks.test]
-description = "Run the offline test suite with the race detector"
-env.TZ = "UTC"
-run = "go test -race -count=1 -shuffle=on -cover ./..."
-
 [tasks.upgrade]
-description = "Upgrade mise tools, Go deps, Go tools, GitHub Actions SHAs, and dprint plugins"
+description = "Upgrade mise tools, GitHub Actions SHAs, and dprint plugins"
 run = [
   "mise lock --bump --yes",
   "mise install",
-  "go get -u ./...",
-  "go get -modfile=tools/govulncheck.mod -u tool",
-  "go mod tidy",
   "arbitre update --apply",
   "dprint config update --minimum-dependency-age P2D --yes",
 ]
-
-[tasks.vuln]
-description = "Scan Go dependencies and stdlib for known vulnerabilities (requires network)"
-run = "go tool -modfile=tools/govulncheck.mod govulncheck ./..."
