@@ -75,7 +75,7 @@ run = [
 
 [tasks.clean]
 description = "Remove build artifacts and temporary coverage files"
-run = "rm -rf bin coverage.out"
+run = "rm -rf bin dist tmp coverage.out"
 
 [tasks.format]
 description = "Format Go sources, JSON, Markdown, TOML, and YAML files"

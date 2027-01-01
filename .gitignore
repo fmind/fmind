@@ -1,4 +1,6 @@
 # Docs: https://git-scm.com/docs/gitignore
+*.exe
+*.out
 *.prof
 *.test
 .env
@@ -6,4 +8,6 @@
 !.env.example
 bin/
 coverage.out
+dist/
 fnox.local.toml
+tmp/
