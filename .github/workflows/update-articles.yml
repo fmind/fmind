@@ -1,8 +1,6 @@
 # yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
 # Docs: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
-
 name: Update latest articles
-
 on:
   schedule:
     - cron: "0 7 * * 1"
@@ -10,22 +8,17 @@ on:
   # POST /repos/fmind/fmind/actions/workflows/update-articles.yml/dispatches with {"ref":"main"}
   # using WORKFLOW_DISPATCH_TOKEN (Fine-Grained PAT scoped strictly to fmind/fmind, Actions: Write).
   workflow_dispatch:
-
 permissions: {}
-
 defaults:
   run:
     shell: bash
-
 concurrency:
   group: update-articles
   cancel-in-progress: false
-
 env:
   GOTOOLCHAIN: local
   MISE_LOCKED: "1"
   MISE_LOCKED_VERIFY_PROVENANCE: "1"
-
 jobs:
   prepare:
     name: Refresh and validate README
@@ -42,15 +35,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
       - name: Install Go toolchain
         uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
-          min_version: "2026.12.12"
+          version: "2026.12.15"
           minimum_release_age: 2d
           install_args: --locked -- go
           cache: false
-
       - name: Refresh latest articles from fmind.dev
         id: refresh
         run: |
@@ -62,18 +53,15 @@ jobs:
           else
             echo "changed=true" >>"$GITHUB_OUTPUT"
           fi
-
       - name: Install full validation toolchain
         if: ${{ steps.refresh.outputs.changed == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
         run: mise install --locked -y
-
       - name: Validate updated repository
         if: ${{ steps.refresh.outputs.changed == 'true' }}
         run: mise run all
-
       - name: Prepare commit payload
         id: payload
         if: ${{ steps.refresh.outputs.changed == 'true' }}
@@ -88,7 +76,6 @@ jobs:
           encoded="$(base64 -w 0 README.md)"
           printf 'blob_sha=%s\n' "$blob_sha" >>"$GITHUB_OUTPUT"
           printf 'content=%s\n' "$encoded" >>"$GITHUB_OUTPUT"
-
   commit:
     name: Commit updated README
     needs: prepare

@@ -1,13 +1,12 @@
 # :schema https://mise.jdx.dev/schema/mise.json
 # Docs: https://mise.jdx.dev/configuration.html
 
-min_version = "2026.12.12"
-
 [settings]
 disable_backends = ["asdf"]
+locked_require_checksum = true
 lockfile = true
 lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64"]
-locked_require_checksum = true
+# 48h supply-chain cooldown; temporarily set "0d" only when patching a fresh CVE.
 minimum_release_age = "2d"
 task.quiet = true
 task.run_auto_install = false
@@ -49,18 +48,20 @@ run = "go run ./cmd/fmind-ops --readme README.md"
 
 [tasks.build]
 description = "Build static fmind-ops binary into bin/"
-env = { CGO_ENABLED = "0" }
+env.CGO_ENABLED = "0"
 run = "go build -trimpath -o bin/fmind-ops ./cmd/fmind-ops"
 
 [tasks.check]
 description = "Run offline formatting, lint, module, link, workflow, secret, and task checks"
 output = "summary"
+env.BETTERLEAKS_CONFIG = ".betterleaks.toml"
 run = [
   "golangci-lint config verify",
   "golangci-lint fmt --diff",
   "golangci-lint run ./...",
   "go mod tidy -diff",
   "go mod verify",
+  "go mod verify -modfile=tools/govulncheck.mod",
   "mise lock --check",
   "mise tasks validate",
   "lefthook validate",
@@ -68,8 +69,8 @@ run = [
   "typos",
   "arbitre",
   "lychee --offline .",
-  "betterleaks config check --config .betterleaks.toml",
-  "betterleaks fs . --config .betterleaks.toml --redact=100 --no-banner",
+  "betterleaks config check",
+  "betterleaks fs . --redact=100 --no-banner",
 ]
 
 [tasks.clean]
@@ -89,11 +90,13 @@ run = ["go mod download", "lefthook install"]
 
 [tasks.secure]
 description = "Run online security audits and external link checks (weekly in security.yml)"
+depends = ["vuln"]
 output = "summary"
 run = [
-  { task = "vuln" },
-  "arbitre --online=strict --strict-exit",
-  "lychee .",
+  { parallel = [
+    "arbitre --online=strict --strict-exit",
+    "lychee .",
+  ] },
 ]
 
 [tasks.test]
