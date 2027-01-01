@@ -14,6 +14,8 @@ Explore [consulting and mentoring](https://www.fmind.dev/#services), or read my 
 
 - [mlops-python-package](https://github.com/fmind/mlops-python-package): production Python package template and reference implementation for MLOps teams.
 - [mlops-coding-course](https://github.com/fmind/mlops-coding-course): hands-on course on building, testing, and operating maintainable MLOps codebases.
+- [uai](https://github.com/fmind/uai): Go framework to wrap APIs, SDKs, and tools once for SDK, CLI, MCP, HTTP, and Agent Plugin surfaces.
+- [go-claims](https://github.com/fmind/go-claims): Go library turning black-box acceptance tests into living specifications and grounded diagrams.
 - [brain-framework](https://github.com/fmind/brain-framework): plain-file personal knowledge base and fast local retrieval CLI for humans and coding agents.
 - [dot](https://github.com/fmind/dot): reproducible developer workstation, coding-agent configuration, and shared engineering skills.
 
