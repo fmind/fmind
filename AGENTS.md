@@ -6,7 +6,7 @@ It owns only the profile copy and banner asset, leaving articles, website publis
 
 ## Principles
 
-- **Public personal repo, zero secrets**: Speak only for Médéric Hurier (never clients, 33N Ventures, IMA, or AAIF), and never commit secrets or private data.
+- **Public personal repo, zero secrets**: Speak only for Médéric Hurier (never customers), and never commit secrets or private data.
 - **Single source of truth**: Link out to `www.fmind.dev/articles/` and `www.fmind.dev/news/` rather than mirroring volatile feeds in [README.md](README.md).
 - **Offline-first checks, pinned tools**: Keep `mise run all` fully offline, regenerate `mise.lock` via `mise`, and keep Actions SHA-pinned via `arbitre`.
 
