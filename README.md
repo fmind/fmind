@@ -4,11 +4,11 @@
 
 # Médéric Hurier (Fmind)
 
-I am a **freelance AI architect** in Luxembourg with a **PhD in AI and computer security**. I design and ship **AI agents, MLOps platforms, and secure cloud foundations**, mostly on Google Cloud.
+I am a **freelance AI architect** in Luxembourg with a PhD in AI and computer security. I design and ship AI agents, MLOps platforms, and secure cloud foundations, mostly on Google Cloud.
 
-I am a **VC Expert Advisor** at [33N Ventures](https://33n.vc/team), an **Ambassador** for the [Agentic AI Foundation](https://aaif.io/) (AAIF), co-organizer of [AAIF Luxembourg](https://luma.com/aaif-luxembourg), and a contributor to the [Innovation Makers Alliance](https://www.ima-dt.org/) (IMA).
+I am a VC Expert Advisor at [33N Ventures](https://33n.vc/team), an Ambassador for the [Agentic AI Foundation](https://aaif.io/) (AAIF), co-organizer of [AAIF Luxembourg](https://luma.com/aaif-luxembourg), and a contributor to the [Innovation Makers Alliance](https://www.ima-dt.org/) (IMA).
 
-Explore **[consulting and mentoring](https://www.fmind.dev/#services)**, or read my **[articles](https://www.fmind.dev/articles/)** and **[daily tech news](https://www.fmind.dev/news/)**.
+Explore [consulting and mentoring](https://www.fmind.dev/#services), or read my [articles](https://www.fmind.dev/articles/) and [daily tech news](https://www.fmind.dev/news/).
 
 ```mermaid
 mindmap
