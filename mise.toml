@@ -4,6 +4,7 @@
 [settings]
 disable_backends = ["asdf"]
 locked_require_checksum = true
+locked_verify_provenance = true
 lockfile = true
 lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64"]
 # 48h supply-chain cooldown; temporarily set "0d" only when patching a fresh CVE.
@@ -60,12 +61,13 @@ description = "Install local Git hooks"
 run = "lefthook install"
 
 [tasks.secure]
-description = "Run online workflow and external link audits (weekly in security.yml)"
+description = "Run online mise, workflow, and external link audits (weekly in security.yml)"
 output = "summary"
 run = [
   { parallel = [
     "arbitre --online=strict --strict-exit",
     "lychee .",
+    "mise audit --no-global",
   ] },
 ]
 
